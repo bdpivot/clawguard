@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClawGuard - AI Implementation Consultant Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    .score-high { background: linear-gradient(135deg, #10b981, #059669); }
+    .score-medium { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .score-low { background: linear-gradient(135deg, #6b7280, #4b5563); }
+    .score-not-ready { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div id="app">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+      <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+          <span class="text-3xl">🛡️</span>
+          <div>
+            <h1 class="text-xl font-bold text-gray-900">ClawGuard</h1>
+            <p class="text-xs text-gray-500">AI Implementation Consultant</p>
+          </div>
+        </div>
+        <div id="edition-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+          Loading...
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+      <!-- Client Selection / Creation -->
+      <div id="client-section" class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-semibold text-gray-800">Clients</h2>
+          <button onclick="showNewClientModal()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-medium">
+            + New Client
+          </button>
+        </div>
+        <div id="clients-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Assessment Section (shown when client selected) -->
+      <div id="assessment-section" class="hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+          <div class="flex justify-between items-start mb-6">
+            <div>
+              <h2 id="selected-client-name" class="text-xl font-bold text-gray-900">Client Name</h2>
+              <p id="selected-client-info" class="text-sm text-gray-500">Industry • Team Size</p>
+            </div>
+            <button onclick="deselectClient()" class="text-gray-400 hover:text-gray-600">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Process Assessment Form -->
+          <div class="border-t border-gray-100 pt-6">
+            <h3 class="font-semibold text-gray-800 mb-4">📋 Assess New Process</h3>
+            <form id="process-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Process Name</label>
+                <input type="text" id="process-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="e.g., Client Onboarding">
+              </div>
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
+                <select id="process-frequency" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="rarely">Rarely</option>
+                </select>
+              </div>
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Time per Occurrence (minutes)</label>
+                <input type="number" id="process-time" value="30" min="5" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+              </div>
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">How often does it go wrong?</label>
+                <select id="process-errors" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                  <option value="rarely">Rarely</option>
+                  <option value="sometimes">Sometimes</option>
+                  <option value="often">Often</option>
+                </select>
+              </div>
+              
+              <div class="flex items-center space-x-2">
+                <input type="checkbox" id="process-digital" checked class="w-4 h-4 text-indigo-600 rounded">
+                <label for="process-digital" class="text-sm text-gray-700">Process is already digital</label>
+              </div>
+              
+              <div class="flex items-center space-x-2">
+                <input type="checkbox" id="process-defined" checked class="w-4 h-4 text-indigo-600 rounded">
+                <label for="process-defined" class="text-sm text-gray-700">Steps are well-defined</label>
+              </div>
+
+              <div class="md:col-span-2 border-t border-gray-100 pt-4 mt-2">
+                <p class="text-sm font-medium text-gray-700 mb-3">What does this process involve?</p>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="uses-email" class="w-4 h-4 text-indigo-600 rounded">
+                    <span class="text-sm text-gray-600">📧 Email</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="uses-calendar" class="w-4 h-4 text-indigo-600 rounded">
+                    <span class="text-sm text-gray-600">📅 Calendar</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="uses-crm" class="w-4 h-4 text-indigo-600 rounded">
+                    <span class="text-sm text-gray-600">👥 CRM/Contacts</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="uses-documents" class="w-4 h-4 text-indigo-600 rounded">
+                    <span class="text-sm text-gray-600">📄 Documents</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="uses-sms" class="w-4 h-4 text-indigo-600 rounded">
+                    <span class="text-sm text-gray-600">💬 SMS/Text</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="involves-clients" class="w-4 h-4 text-indigo-600 rounded">
+                    <span class="text-sm text-gray-600">🤝 Client-facing</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="involves-scheduling" class="w-4 h-4 text-indigo-600 rounded">
+                    <span class="text-sm text-gray-600">🗓️ Scheduling</span>
+                  </label>
+                  <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="involves-data-entry" class="w-4 h-4 text-indigo-600 rounded">
+                    <span class="text-sm text-gray-600">⌨️ Data Entry</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="md:col-span-2">
+                <button type="submit" class="w-full py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium">
+                  🎯 Score AI Opportunity
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Scored Opportunities -->
+        <div id="opportunities-section">
+          <h3 class="font-semibold text-gray-800 mb-4">🎯 Identified AI Opportunities</h3>
+          <div id="opportunities-list" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Generate Report Button -->
+        <div id="report-section" class="mt-8 hidden">
+          <button onclick="generateReport()" class="w-full py-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition font-medium text-lg">
+            📊 Generate Implementation Report
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- New Client Modal -->
+    <div id="new-client-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">Add New Client</h3>
+        <form id="new-client-form">
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Organization Name</label>
+              <input type="text" id="client-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Industry</label>
+              <select id="client-industry" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                <option value="professional-services">Professional Services</option>
+                <option value="healthcare">Healthcare</option>
+                <option value="nonprofit">Nonprofit</option>
+                <option value="creative">Creative/Agency</option>
+                <option value="trade">Trade/Service</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Team Size</label>
+              <select id="client-team-size" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                <option value="1-5">1-5 people</option>
+                <option value="6-15">6-15 people</option>
+                <option value="16-30">16-30 people</option>
+                <option value="31-50">31-50 people</option>
+                <option value="50+">50+ people</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Primary Contact</label>
+              <input type="text" id="client-contact" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" placeholder="Name">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <input type="email" id="client-email" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+          <div class="flex space-x-3 mt-6">
+            <button type="button" onclick="hideNewClientModal()" class="flex-1 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+              Cancel
+            </button>
+            <button type="submit" class="flex-1 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
+              Add Client
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="report-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 overflow-y-auto">
+      <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 my-8">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold text-gray-900">📊 Implementation Report</h3>
+          <button onclick="hideReportModal()" class="text-gray-400 hover:text-gray-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="report-content" class="prose max-w-none">
+          <!-- Populated by JS -->
+        </div>
+        <div class="mt-6 flex space-x-3">
+          <button onclick="exportReport('pdf')" class="flex-1 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+            📄 Export PDF
+          </button>
+          <button onclick="exportReport('json')" class="flex-1 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+            💾 Export JSON
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
